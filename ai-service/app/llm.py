@@ -20,6 +20,7 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from .config import get_settings
 
 log = logging.getLogger("blogforge.ai.llm")
+OPENAI_DEFAULT_BASE_URL = "https://api.openai.com/v1"
 
 
 class ModelConfigError(RuntimeError):
@@ -53,7 +54,8 @@ def get_embeddings() -> Embeddings:
     return OpenAIEmbeddings(
         model=settings.embedding_model,
         api_key=settings.openai_api_key or "not-needed",
-        base_url=settings.openai_base_url or None,
+        # None would make the SDK re-read OPENAI_BASE_URL, which Docker sets to "".
+        base_url=settings.openai_base_url or OPENAI_DEFAULT_BASE_URL,
         chunk_size=settings.embedding_batch_size,
     )
 
@@ -74,7 +76,8 @@ def get_chat_model() -> BaseChatModel:
     return ChatOpenAI(
         model=settings.chat_model,
         api_key=settings.openai_api_key or "not-needed",
-        base_url=settings.openai_base_url or None,
+        # None would make the SDK re-read OPENAI_BASE_URL, which Docker sets to "".
+        base_url=settings.openai_base_url or OPENAI_DEFAULT_BASE_URL,
         temperature=settings.chat_temperature,
         max_tokens=settings.chat_max_tokens,
         timeout=90,
